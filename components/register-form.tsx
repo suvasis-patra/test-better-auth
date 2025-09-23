@@ -1,11 +1,12 @@
 "use client";
 
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { User, Mail, Lock } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
+import Image from "next/image";
+
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { User, Mail, Lock } from "lucide-react";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 const registerSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -46,10 +47,11 @@ const RegisterForm = () => {
               type="text"
               placeholder="John Doe"
               {...register("name")}
+              disabled={isSubmitting}
               className="w-full px-3 py-2 rounded-lg bg-gray-800 border border-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             {errors.name && (
-              <p className="text-red-500 text-xs mt-1">{errors.name.message}</p>
+              <p className="text-red-500 text-sm mt-2">{errors.name.message}</p>
             )}
           </div>
 
@@ -63,10 +65,11 @@ const RegisterForm = () => {
               type="email"
               placeholder="you@example.com"
               {...register("email")}
+              disabled={isSubmitting}
               className="w-full px-3 py-2 rounded-lg bg-gray-800 border border-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             {errors.email && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className="text-red-500 text-sm mt-2">
                 {errors.email.message}
               </p>
             )}
@@ -82,10 +85,11 @@ const RegisterForm = () => {
               type="password"
               placeholder="********"
               {...register("password")}
+              disabled={isSubmitting}
               className="w-full px-3 py-2 rounded-lg bg-gray-800 border border-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             {errors.password && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className="text-red-500 text-sm mt-2">
                 {errors.password.message}
               </p>
             )}
@@ -95,7 +99,7 @@ const RegisterForm = () => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-2 rounded-lg font-semibold text-lg bg-indigo-600 hover:bg-indigo-700 transition disabled:opacity-50"
+            className="w-full mt-4 py-2 rounded-lg font-semibold text-lg bg-indigo-600 hover:bg-indigo-700 transition disabled:opacity-50"
           >
             {isSubmitting ? "Registering..." : "Register"}
           </button>
