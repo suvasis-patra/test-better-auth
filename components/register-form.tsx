@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useState } from "react";
 
 import { z } from "zod";
 import { useForm } from "react-hook-form";
-import { User, Mail, Lock } from "lucide-react";
+import { User, Mail, Lock, TriangleAlert } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { authClient } from "@/lib/auth-client";
+import { redirect, useRouter } from "next/navigation";
 
 const registerSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -24,10 +27,36 @@ const RegisterForm = () => {
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
   });
+  const [error, setError] = useState<null | string>(null);
+  const router = useRouter();
 
   const onSubmit = async (data: RegisterFormData) => {
     console.log("Register data:", data);
     // TODO: call your register API
+    const { email, name, password } = data;
+    try {
+      setError(null);
+      const { data, error } = await authClient.signUp.email(
+        {
+          name,
+          email,
+          password,
+        },
+        {
+          onError: (context) => {
+            console.log("ERROR :", context.error.message);
+            setError(
+              context.error.message || "Something went wrong. Try again!"
+            );
+          },
+          onSuccess: (context) => {
+            //redirect to the dashboard or sign in page
+            console.log(context.data);
+            router.push("/login");
+          },
+        }
+      );
+    } catch (error) {}
   };
 
   return (
@@ -103,6 +132,12 @@ const RegisterForm = () => {
           >
             {isSubmitting ? "Registering..." : "Register"}
           </button>
+          {error ? (
+            <div className="inline-flex gap-2 items-center justify-center w-full rounded-lg border border-red-500 bg-red-500/20 backdrop-blur-sm px-3 py-2">
+              <TriangleAlert className="text-red-500" />
+              <p className="text-red-500 text-base">{error}</p>
+            </div>
+          ) : null}
         </form>
 
         {/* OR Divider */}
