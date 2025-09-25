@@ -3,13 +3,15 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 import { z } from "zod";
 import { useForm } from "react-hook-form";
-import { User, Mail, Lock, TriangleAlert } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { User, Mail, Lock, TriangleAlert } from "lucide-react";
+
 import { authClient } from "@/lib/auth-client";
-import { redirect, useRouter } from "next/navigation";
+import Message from "./message-component";
 
 const registerSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -27,7 +29,8 @@ const RegisterForm = () => {
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
   });
-  const [error, setError] = useState<null | string>(null);
+  const [authError, setAuthError] = useState<null | string>(null);
+  const [infoMessage, setInfoMessage] = useState<null | string>(null);
   const router = useRouter();
 
   const onSubmit = async (data: RegisterFormData) => {
@@ -35,8 +38,9 @@ const RegisterForm = () => {
     // TODO: call your register API
     const { email, name, password } = data;
     try {
-      setError(null);
-      const { data, error } = await authClient.signUp.email(
+      setAuthError(null);
+      setInfoMessage(null);
+      await authClient.signUp.email(
         {
           name,
           email,
@@ -45,18 +49,19 @@ const RegisterForm = () => {
         {
           onError: (context) => {
             console.log("ERROR :", context.error.message);
-            setError(
+            setAuthError(
               context.error.message || "Something went wrong. Try again!"
             );
           },
           onSuccess: (context) => {
             //redirect to the dashboard or sign in page
-            console.log(context.data);
-            router.push("/login");
+            setInfoMessage("Verify your email");
           },
         }
       );
-    } catch (error) {}
+    } catch (error) {
+      setAuthError("Something went wrong!");
+    }
   };
 
   return (
@@ -132,12 +137,13 @@ const RegisterForm = () => {
           >
             {isSubmitting ? "Registering..." : "Register"}
           </button>
-          {error ? (
+          {authError ? (
             <div className="inline-flex gap-2 items-center justify-center w-full rounded-lg border border-red-500 bg-red-500/20 backdrop-blur-sm px-3 py-2">
               <TriangleAlert className="text-red-500" />
-              <p className="text-red-500 text-base">{error}</p>
+              <p className="text-red-500 text-base">{authError}</p>
             </div>
           ) : null}
+          {infoMessage ? <Message message={infoMessage} /> : null}
         </form>
 
         {/* OR Divider */}

@@ -2,11 +2,26 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 import { Menu, X, Zap } from "lucide-react";
 
+import { authClient } from "@/lib/auth-client";
+
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { data: session } = authClient.useSession();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await authClient.signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          router.push("/login");
+        },
+      },
+    });
+  };
   return (
     <nav className="fixed top-0 h-18 w-full bg-gray-900/80 backdrop-blur-md z-50 border-b border-gray-800">
       <div className="max-w-[1650px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -42,11 +57,20 @@ const Navbar = () => {
               >
                 Pricing
               </a>
-              <Link href={"/login"}>
-                <button className="bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg transition-all duration-200 hover:scale-105">
-                  Login
+              {session ? (
+                <button
+                  className="bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg transition-all duration-200 hover:scale-105"
+                  onClick={handleLogout}
+                >
+                  logout
                 </button>
-              </Link>
+              ) : (
+                <Link href={"/login"}>
+                  <button className="bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg transition-all duration-200 hover:scale-105">
+                    Login
+                  </button>
+                </Link>
+              )}
             </div>
           </div>
 

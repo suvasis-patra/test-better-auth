@@ -2,11 +2,15 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 import { z } from "zod";
 import { useForm } from "react-hook-form";
-import { Mail, Lock } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Mail, Lock, TriangleAlert } from "lucide-react";
+
+import { authClient } from "@/lib/auth-client";
 
 const loginSchema = z.object({
   email: z.email("Enter a valid email"),
@@ -23,10 +27,38 @@ const LoginForm = () => {
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
   });
+  const [authError, setAuthError] = useState<null | string>(null);
+  const router = useRouter();
 
   const onSubmit = async (data: LoginFormData) => {
     console.log("Login data:", data);
     // TODO: call your login API
+    const { email, password } = data;
+    try {
+      setAuthError(null);
+      await authClient.signIn.email(
+        { email, password, callbackURL: "/dashboard" },
+        {
+          onError: (context) => {
+            console.log("ERROR :", context.error.message);
+            if (context.error.status === 403) {
+              setAuthError("Please verify your email");
+              return;
+            }
+            setAuthError(
+              context.error.message || "Something went wrong. Try again!"
+            );
+          },
+          onSuccess: (context) => {
+            //redirect to the dashboard or sign in page
+            console.log(context.data);
+            router.push("/dashboard");
+          },
+        }
+      );
+    } catch (error) {
+      setAuthError("Something went wrong");
+    }
   };
 
   return (
@@ -75,6 +107,15 @@ const LoginForm = () => {
               </p>
             )}
           </div>
+          <div>
+            <button
+              className="text-indigo-300 underline cursor-pointer"
+              onClick={() => router.push("/forget-password")}
+              type="button"
+            >
+              Forget Password?
+            </button>
+          </div>
 
           {/* Submit Button */}
           <button
@@ -84,6 +125,12 @@ const LoginForm = () => {
           >
             {isSubmitting ? "Logging in..." : "Login"}
           </button>
+          {authError ? (
+            <div className="inline-flex gap-2 items-center justify-center w-full rounded-lg border border-red-500 bg-red-500/20 backdrop-blur-sm px-3 py-2">
+              <TriangleAlert className="text-red-500" />
+              <p className="text-red-500 text-base">{authError}</p>
+            </div>
+          ) : null}
         </form>
 
         {/* OR Divider */}
